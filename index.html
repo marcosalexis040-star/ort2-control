@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORT2 Control</title>
+<meta name="description" content="Terapia de tobillo con la ortesis ORT2: rutinas seguras, acompañante para la paciente y resumen de sesión.">
+<!-- Vacio = mismo servidor (laptop). En GitHub Pages se llena con la URL del Worker al publicar. -->
+<meta name="ort2-api" content="https://ort2-control-api.marcosalexis040.workers.dev">
+<!-- Creditos: modelo de pie "Human foot 3D model" (CC0), OpenGameArt. three.js (MIT). -->
+<meta name="theme-color" content="#0e2830">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.js",
+               "three/addons/": "./vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header class="cabecera">
+  <h1 class="marca"><span class="marca-ort">ORT2</span><span class="marca-ctl">Control</span></h1>
+  <button class="tema" id="btnTema" aria-label="Cambiar a modo nocturno">🌙 Modo nocturno</button>
+</header>
+
+<main class="rejilla">
+  <section class="escenario" id="escenario" data-modo="listo" aria-label="Ortesis en 3D">
+    <div id="lienzo3d"></div>
+
+    <div class="arriba">
+      <div class="gonios">
+        <figure class="gonio" id="gonioFlex" aria-label="Ángulo de flexión"></figure>
+        <figure class="gonio" id="gonioInv" aria-label="Ángulo de inversión"></figure>
+      </div>
+      <div class="estado" role="status" aria-live="polite">
+        <span class="estado-luz"></span>
+        <span class="estado-txt" id="estadoTxt">Lista para empezar</span>
+      </div>
+    </div>
+
+    <p class="aviso oculto" id="aviso" role="alert"></p>
+
+    <div class="chequeo oculto" id="chequeo" role="dialog" aria-modal="true" aria-labelledby="chequeoTitulo">
+      <div class="chequeo-caja">
+        <h3 id="chequeoTitulo">Antes de empezar</h3>
+        <p id="chequeoTexto">Pregúntale a Sofi cuánto le duele el tobillo ahora.</p>
+        <div class="caritas" id="chequeoCaritas">
+          <button data-dolor="0" aria-label="0">😀<small>0</small></button><button data-dolor="2" aria-label="2">🙂<small>2</small></button>
+          <button data-dolor="4" aria-label="4">😐<small>4</small></button><button data-dolor="6" aria-label="6">😟<small>6</small></button>
+          <button data-dolor="8" aria-label="8">😣<small>8</small></button><button data-dolor="10" aria-label="10">😭<small>10</small></button>
+        </div>
+        <button class="omitir" id="chequeoOmitir">Omitir</button>
+      </div>
+    </div>
+
+    <div class="abajo">
+      <div class="paro-placa">
+        <button class="paro" id="btnParo" aria-label="Paro de emergencia"><span>PARO</span></button>
+        <small>barra espaciadora</small>
+      </div>
+      <div class="flujo">
+        <div class="flujo-fila">
+          <button class="boton claro" id="btnPausa" disabled>Pausar</button>
+          <button class="boton liberar oculto" id="btnLiberar">Liberar paro</button>
+          <div class="progreso" id="progreso" aria-label="Repeticiones">
+            <div class="progreso-txt"><b id="repTxt">Sin rutina</b><span id="pasoTxt"></span></div>
+            <div class="pips" id="pips"></div>
+          </div>
+        </div>
+        <div class="flujo-fila ajustes-vista">
+          <div class="segmento" id="segVel" role="group" aria-label="Velocidad de simulación">
+            <span>Simulación</span>
+            <button data-vel="1">×1</button><button data-vel="4" class="activo">×4</button><button data-vel="10">×10</button>
+          </div>
+          <div class="segmento" id="segVista" role="group" aria-label="Vista">
+            <button data-vista="libre" class="activo">3D</button><button data-vista="lado">Lado</button><button data-vista="frente">Frente</button>
+            <button id="btnPierna" class="activo" aria-pressed="true" title="Mostrar u ocultar la pierna">Pierna</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Controles de la sesión">
+    <nav class="pestanas" role="tablist">
+      <button data-pes="rutina" class="activa" role="tab">Rutina</button>
+      <button data-pes="tobi" role="tab">Tobi <span class="punto oculto" id="puntoTobi"></span></button>
+      <button data-pes="sesion" role="tab">Sesión</button>
+    </nav>
+    <p class="sin-ia oculto" id="sinIA"></p>
+
+    <div class="pes" id="pes-rutina">
+      <label class="titulo" for="txtRutina">Describe la rutina de hoy</label>
+      <textarea id="txtRutina" rows="3" placeholder="Primera sesión, suave, unos 4 minutos de flexión"></textarea>
+      <div class="ejemplos" aria-label="Ejemplos">
+        <button>Primera sesión, suave, 4 minutos de flexión</button>
+        <button>Calentamiento y luego rango completo de flexión, 3 repeticiones</button>
+        <button>Flexión a 60° y 10 °/s, rápido</button>
+      </div>
+      <button class="boton primario" id="btnProponer">Proponer rutina</button>
+      <div id="propuesta"></div>
+
+      <details class="manual" id="manual">
+        <summary>Mover a mano</summary>
+        <label>Flexión <b id="vManFlex">0°</b><input type="range" id="manFlex" min="-45" max="20" step="1" value="0"></label>
+        <label>Inversión <b id="vManInv">0°</b><input type="range" id="manInv" min="-15" max="20" step="1" value="0"></label>
+        <small>La ortesis va al ángulo a 2 °/s.</small>
+      </details>
+    </div>
+
+    <div class="pes oculto" id="pes-tobi">
+      <p class="alerta oculto" id="alertaTobi" role="alert"></p>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="caritas" role="group" aria-label="¿Cuánto te duele?">
+        <span>¿Te duele?</span>
+        <button data-dolor="0" aria-label="Nada, 0">😀<small>0</small></button><button data-dolor="2" aria-label="2">🙂<small>2</small></button>
+        <button data-dolor="4" aria-label="4">😐<small>4</small></button><button data-dolor="6" aria-label="6">😟<small>6</small></button>
+        <button data-dolor="8" aria-label="8">😣<small>8</small></button><button data-dolor="10" aria-label="Muchísimo, 10">😭<small>10</small></button>
+      </div>
+      <form class="entrada" id="formTobi">
+        <input id="txtTobi" autocomplete="off" placeholder="Escríbele a Tobi…" aria-label="Mensaje para Tobi">
+        <button type="button" id="btnMic" class="boton icono" aria-label="Hablar">🎤</button>
+        <button class="boton primario">Enviar</button>
+      </form>
+      <label class="voz"><input type="checkbox" id="chkVoz" checked> Tobi habla en voz alta</label>
+    </div>
+
+    <div class="pes oculto" id="pes-sesion">
+      <div class="grafica-caja">
+        <canvas id="grafica" height="200" aria-label="Ángulos de la sesión"></canvas>
+        <div class="leyenda"><span class="l-flex">Flexión</span><span class="l-inv">Inversión</span><span class="l-ev">Pausa o paro</span></div>
+      </div>
+      <div class="cifras" id="cifras"></div>
+      <div class="acciones">
+        <button class="boton primario" id="btnResumen">Escribir resumen</button>
+        <button class="boton claro" id="btnCSV">Descargar CSV</button>
+        <button class="boton claro" id="btnImprimir">Imprimir o PDF</button>
+      </div>
+      <div id="resumen"></div>
+      <section class="progreso-pac" aria-labelledby="tProgreso">
+        <h4 id="tProgreso">Progreso de Sofi</h4>
+        <small>Rango de flexión logrado en cada sesión (barra) y cero neutro (línea).</small>
+        <div class="barras" id="barras"></div>
+        <p class="dato-ejemplo" id="notaEjemplo"></p>
+      </section>
+    </div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
