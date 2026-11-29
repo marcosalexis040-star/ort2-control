@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { crearPierna } from "./pierna.js";
+import { crearPierna } from "./pierna.js?v=1795919188";
 
 const $ = (id) => document.getElementById(id);
 const LIM = { flex: [-45, 20], inv: [-15, 20], vel: [0.5, 5], reps: [1, 20] };
@@ -27,6 +27,11 @@ const escena = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(32, 1, 1, 6000);
 const ctl = new OrbitControls(cam, ren.domElement);
 ctl.enableDamping = true;
+// pantallas tactiles: un dedo desplaza la pagina (no gira el modelo); dos dedos giran y acercan
+if (matchMedia("(pointer: coarse)").matches) {
+  ctl.touches = { ONE: -1, TWO: THREE.TOUCH.DOLLY_ROTATE };
+  ren.domElement.style.touchAction = "pan-y";
+}
 escena.add(new THREE.HemisphereLight(0xe8f7fa, 0x24424a, 1.9));
 const sol = new THREE.DirectionalLight(0xffffff, 1.6);
 sol.position.set(250, 500, 350);
