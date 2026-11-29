@@ -164,6 +164,7 @@ function cambiarModo(m) {
   bp.textContent = m === "pausa" ? (S.pausaPorDolor ? "Revisada, reanudar" : "Reanudar") : "Pausar";
   bp.classList.toggle("oculto", m === "paro");
   $("btnParo").classList.toggle("presionado", m === "paro");
+  $("paroFlotante").classList.toggle("presionado", m === "paro");
   $("btnLiberar").classList.toggle("oculto", m !== "paro");
   const libre = m === "listo" || m === "manual" || m === "fin";
   $("manFlex").disabled = $("manInv").disabled = !libre;
@@ -290,6 +291,13 @@ function liberar() {   // queda en pausa si habia rutina: no se mueve hasta que 
   aviso(S.enRutinaAlParo ? "Paro liberado. Pulsa Reanudar para seguir con la rutina." : "");
 }
 $("btnParo").onclick = paro;
+// en celular: paro flotante siempre a la mano cuando el escenario no se ve; si ya hay paro, lleva al escenario para liberarlo
+$("paroFlotante").onclick = () => {
+  if (S.modo === "paro") $("escenario").scrollIntoView({ behavior: "smooth", block: "start" });
+  else paro();
+};
+new IntersectionObserver(([e]) => $("paroFlotante").classList.toggle("oculto", e.isIntersecting), { threshold: 0.25 })
+  .observe($("escenario"));
 $("btnLiberar").onclick = liberar;
 $("btnPausa").onclick = () => (S.modo === "pausa" ? reanudar() : pausar("pausa del terapeuta"));
 addEventListener("keydown", (e) => {
