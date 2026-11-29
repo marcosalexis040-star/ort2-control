@@ -466,6 +466,10 @@ function mensajeNino(texto) {
   hablarConTobi(null);
 }
 $("formTobi").onsubmit = (e) => { e.preventDefault(); const t = $("txtTobi").value.trim(); $("txtTobi").value = ""; mensajeNino(t); };
+document.querySelectorAll(".rapidas button").forEach((b) => (b.onclick = () => {
+  if (b.textContent === "Quiero parar") pausar("la paciente pidió parar");   // regla dura, sin esperar a la IA
+  mensajeNino(b.textContent);
+}));
 document.querySelectorAll(".caritas button").forEach((b) => (b.onclick = () => {
   const n = +b.dataset.dolor;
   if (n >= 6) pausar(`la paciente marcó dolor ${n}/10`);   // regla dura: no espera a la IA
@@ -499,7 +503,9 @@ async function decir(texto) {   // voz neuronal (Dalia, es-MX) desde el servidor
     if (turno !== turnoVoz) return URL.revokeObjectURL(url);   // ya llego otro mensaje
     audioTobi?.pause();
     audioTobi = new Audio(url);
-    audioTobi.onended = () => URL.revokeObjectURL(url);
+    const ultima = [...document.querySelectorAll(".burbuja.tobi")].at(-1);
+    ultima?.classList.add("hablando");
+    audioTobi.onended = audioTobi.onpause = () => { URL.revokeObjectURL(url); ultima?.classList.remove("hablando"); };
     await audioTobi.play();
   } catch {
     if (turno === turnoVoz) decirNavegador(texto);
@@ -614,7 +620,10 @@ api("/api/estado").then((e) => {
   if (!e.ia) sinIA("La IA no está disponible: falta la llave en el servidor. La ortesis y el paro funcionan igual.");
 }).catch(() => sinIA("Sin conexión con el servidor de IA. La ortesis y el paro funcionan igual."));
 
-cargar3d().catch((e) => aviso("No se pudo cargar el modelo 3D: " + e.message, "paro"));
+cargar3d().then(() => $("cargando3d").remove())
+  .catch((e) => { $("cargando3d").remove(); aviso("No se pudo cargar el modelo 3D: " + e.message, "paro"); });
+// no perder la sesion por cerrar la pestana a media rutina
+addEventListener("beforeunload", (e) => { if (["rutina", "pausa", "paro"].includes(S.modo)) { e.preventDefault(); e.returnValue = ""; } });
 let antes = performance.now(), ultGrafica = 0;
 ren.setAnimationLoop((ahora) => {
   const dt = (ahora - antes) / 1000;

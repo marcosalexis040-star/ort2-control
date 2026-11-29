@@ -260,3 +260,11 @@ textarea:focus, .entrada input:focus { outline: 3px solid rgba(15,154,166,.35); 
   .rejilla { display: block; padding: 0; }
   #pes-sesion { display: flex !important; overflow: visible; }
 }
+
+/* ---------- mejoras de experiencia */
+.cargando3d { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #9fe3e9; font: 600 15px var(--f-texto); letter-spacing: .02em; pointer-events: none; }
+.rapidas { display: flex; flex-wrap: wrap; gap: 6px; }
+.rapidas button { border: 0; border-radius: 99px; padding: 7px 12px; background: rgba(242,137,42,.14); color: var(--grafito); font-weight: 600; font-size: 14px; }
+.rapidas button:hover { background: rgba(242,137,42,.28); }
+.burbuja.tobi.hablando::before { animation: hablar .5s ease-in-out infinite alternate; }
+@keyframes hablar { from { transform: scale(1); } to { transform: scale(1.12) rotate(-4deg); } }

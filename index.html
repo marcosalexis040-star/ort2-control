@@ -27,6 +27,7 @@
 <main class="rejilla">
   <section class="escenario" id="escenario" data-modo="listo" aria-label="Ortesis en 3D">
     <div id="lienzo3d"></div>
+    <p class="cargando3d" id="cargando3d">Cargando la ortesis…</p>
 
     <div class="arriba">
       <div class="gonios">
@@ -117,6 +118,9 @@
         <button data-dolor="0" aria-label="Nada, 0">😀<small>0</small></button><button data-dolor="2" aria-label="2">🙂<small>2</small></button>
         <button data-dolor="4" aria-label="4">😐<small>4</small></button><button data-dolor="6" aria-label="6">😟<small>6</small></button>
         <button data-dolor="8" aria-label="8">😣<small>8</small></button><button data-dolor="10" aria-label="Muchísimo, 10">😭<small>10</small></button>
+      </div>
+      <div class="rapidas" role="group" aria-label="Respuestas rápidas">
+        <button>¡Sí, vamos!</button><button>Cuéntame un chiste</button><button>Estoy cansada</button><button>Quiero parar</button>
       </div>
       <form class="entrada" id="formTobi">
         <input id="txtTobi" autocomplete="off" placeholder="Escríbele a Tobi…" aria-label="Mensaje para Tobi">
